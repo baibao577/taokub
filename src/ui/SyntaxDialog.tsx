@@ -113,14 +113,13 @@ export function SyntaxDialog({ open, onOpenChange }: SyntaxDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]" />
+        <Dialog.Backdrop
+          className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-md"
+          style={{ WebkitBackdropFilter: 'blur(12px)' }}
+        />
         <Dialog.Popup
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border shadow-2xl outline-none"
-          style={{
-            backgroundColor: 'var(--bg-paper)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-primary)',
-          }}
+          className="glass-popover fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl outline-none"
+          style={{ color: 'var(--text-primary)' }}
         >
           {/* Header */}
           <div

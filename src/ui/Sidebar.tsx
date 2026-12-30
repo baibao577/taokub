@@ -5,6 +5,7 @@ import {
   ArrowsClockwise,
   CopySimple,
   DotsThree,
+  DownloadSimple,
   FileText,
   PencilSimple,
   PiggyBank,
@@ -39,6 +40,7 @@ export interface SidebarProps {
   onDuplicateSheet: (id: string) => void;
   onDeleteSheet: (id: string) => void;
   onImportFile: (file: File) => void;
+  onExportText: () => void;
   fx: FxRateMap;
   fxRefreshing: boolean;
   onRefreshFx: () => void;
@@ -70,6 +72,7 @@ export function Sidebar({
   onDuplicateSheet,
   onDeleteSheet,
   onImportFile,
+  onExportText,
   fx,
   fxRefreshing,
   onRefreshFx,
@@ -260,11 +263,7 @@ export function Sidebar({
                         <Menu.Portal>
                           <Menu.Positioner sideOffset={4} align="end">
                             <Menu.Popup
-                              className="z-50 min-w-[140px] rounded-lg border p-1 shadow-lg outline-none"
-                              style={{
-                                backgroundColor: 'var(--bg-paper)',
-                                borderColor: 'var(--border-subtle)',
-                              }}
+                              className="glass-popover z-50 min-w-[144px] rounded-xl p-1 outline-none"
                             >
                               <Menu.Item
                                 onClick={() => startRename(sheet)}
@@ -387,15 +386,29 @@ export function Sidebar({
             }
           }}
         />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          <UploadSimple size={14} />
-          Import .txt / .numi
-        </button>
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <UploadSimple size={14} />
+            Import
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onExportText();
+              onCloseMobile();
+            }}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <DownloadSimple size={14} />
+            Export .txt
+          </button>
+        </div>
       </div>
     </aside>
   );
@@ -411,7 +424,8 @@ export function Sidebar({
       {open && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[4px]"
+            className="fixed inset-0 bg-slate-950/35 backdrop-blur-md"
+            style={{ WebkitBackdropFilter: 'blur(12px)' }}
             onClick={onCloseMobile}
             aria-hidden="true"
           />

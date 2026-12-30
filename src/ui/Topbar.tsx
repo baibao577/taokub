@@ -170,8 +170,11 @@ export function Topbar({
               : 'Switch to Aligned Column mode'
           }
           aria-label="Toggle aligned or inline results"
-          className="flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)] sm:hidden"
-          style={{ color: 'var(--text-secondary)' }}
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)] sm:hidden"
+          style={{
+            backgroundColor: 'var(--glass-pill)',
+            color: 'var(--text-primary)',
+          }}
         >
           {layoutMode === 'aligned' ? (
             <Columns size={15} />
@@ -237,7 +240,7 @@ export function Topbar({
           type="button"
           onClick={onExportText}
           title="Export as .txt file"
-          className="flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)]"
+          className="hidden h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors hover:bg-[var(--bg-hover)] sm:flex"
           style={{ color: 'var(--text-secondary)' }}
         >
           <DownloadSimple size={14} />

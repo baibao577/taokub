@@ -82,12 +82,8 @@ function ToastList() {
           <Toast.Root
             key={toast.id}
             toast={toast}
-            className="flex items-start justify-between gap-2 rounded-lg border px-3 py-2.5 text-xs shadow-lg transition-all"
-            style={{
-              backgroundColor: 'var(--bg-paper)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text-primary)',
-            }}
+            className="glass-popover flex items-start justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs transition-all"
+            style={{ color: 'var(--text-primary)' }}
           >
             <Toast.Content className="min-w-0 flex-1">
               {toast.title && (
@@ -389,6 +385,7 @@ function AppShell() {
           onDuplicateSheet={handleDuplicateSheet}
           onDeleteSheet={handleDeleteSheet}
           onImportFile={handleImportFile}
+          onExportText={handleExportText}
           fx={fx}
           fxRefreshing={fxRefreshing}
           onRefreshFx={handleRefreshFx}

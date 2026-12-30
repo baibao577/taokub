@@ -504,8 +504,30 @@ export function SheetEditor({
     view.focus();
   }, []);
 
+  const [keyboardOffset, setKeyboardOffset] = useState(0);
+
+  // Keep mobile quick-edit bar pinned cleanly above the virtual keyboard on iOS/Android
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const syncViewport = () => {
+      const hiddenBottom = Math.max(
+        0,
+        window.innerHeight - vv.height - vv.offsetTop,
+      );
+      setKeyboardOffset(hiddenBottom);
+    };
+    vv.addEventListener('resize', syncViewport);
+    vv.addEventListener('scroll', syncViewport);
+    syncViewport();
+    return () => {
+      vv.removeEventListener('resize', syncViewport);
+      vv.removeEventListener('scroll', syncViewport);
+    };
+  }, []);
+
   return (
-    <div className="mx-auto w-full max-w-[840px] px-2 pt-3 pb-16 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-[840px] px-2 pt-2.5 pb-20 sm:px-6 sm:py-8">
       <div
         className="glass-sheet relative overflow-visible rounded-xl sm:rounded-2xl"
         style={{
@@ -650,8 +672,15 @@ export function SheetEditor({
 
       {/* Mobile-only quick-edit bar (Tab indent/outdent + checkbox + common snippets) */}
       <div
-        className="glass-drawer fixed right-0 bottom-[30px] left-0 z-30 flex items-center gap-1.5 overflow-x-auto border-t px-2.5 py-1.5 sm:hidden"
-        style={{ borderColor: 'var(--border-subtle)' }}
+        className="glass-drawer fixed right-0 left-0 z-30 flex items-center gap-1.5 overflow-x-auto border-t px-2.5 pt-2 sm:hidden"
+        style={{
+          bottom: `${keyboardOffset}px`,
+          paddingBottom:
+            keyboardOffset > 0
+              ? '8px'
+              : 'max(8px, env(safe-area-inset-bottom))',
+          borderColor: 'var(--border-subtle)',
+        }}
       >
         <button
           type="button"

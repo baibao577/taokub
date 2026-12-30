@@ -113,6 +113,9 @@ export function loadLayoutMode(): LayoutMode {
   } catch {
     // Ignore
   }
+  if (typeof window !== 'undefined' && window.innerWidth < 640) {
+    return 'inline';
+  }
   return 'aligned';
 }
 

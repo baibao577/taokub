@@ -29,7 +29,7 @@ export function StatusBar({
 
   return (
     <footer
-      className="glass-chrome flex h-[30px] shrink-0 items-center justify-between gap-3 border-t px-4 text-[11px] select-none"
+      className="glass-chrome hidden h-[30px] shrink-0 items-center justify-between gap-3 border-t px-4 text-[11px] select-none sm:flex"
       style={{
         borderColor: 'var(--border-subtle)',
         color: 'var(--text-muted)',

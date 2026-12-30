@@ -155,13 +155,13 @@ body,
 }
 
 .glass-drawer {
-  background: rgba(248, 250, 252, 0.96);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  background: rgba(248, 250, 252, 0.86);
+  backdrop-filter: blur(36px) saturate(185%);
+  -webkit-backdrop-filter: blur(36px) saturate(185%);
 }
 
 [data-theme='dark'] .glass-drawer {
-  background: rgba(16, 20, 29, 0.96);
+  background: rgba(15, 20, 30, 0.86);
 }
 
 .glass-sheet {
@@ -174,8 +174,8 @@ body,
 
 .glass-popover {
   background: var(--glass-popover);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(32px) saturate(185%);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--popover-shadow);
 }
@@ -485,11 +485,11 @@ body,
 /* Mobile / Narrow Viewport Adjustments (< 640px) */
 @media (max-width: 639px) {
   .taokub-cm-host .cm-editor {
-    font-size: 12.5px;
+    font-size: 13.5px;
   }
 
   .taokub-cm-host .cm-scroller {
-    line-height: 2.0;
+    line-height: 2.05;
   }
 
   .taokub-cm-host .cm-content {
@@ -509,16 +509,16 @@ body,
   }
 
   .taokub-cm-host.layout-aligned .cm-line {
-    padding-right: 112px;
+    padding-right: 104px;
   }
 
   .taokub-cm-host .cm-taokub-heading {
-    font-size: 16.5px;
+    font-size: 17px;
     line-height: 1.45;
   }
 
   .taokub-cm-host .cm-taokub-parent {
-    font-size: 13.5px;
+    font-size: 14.5px;
   }
 
   .taokub-cm-host .cm-taokub-depth-1 {
@@ -529,14 +529,19 @@ body,
     background-position: 10px 0, 22px 0;
   }
 
+  .taokub-inline-result {
+    margin-left: 8px;
+    font-size: 12.5px;
+  }
+
   .taokub-pill-parent {
-    padding: 1px 7px;
-    font-size: 11.5px;
+    padding: 1px 8px;
+    font-size: 12px;
   }
 
   .taokub-pill-total {
-    padding: 2px 8px;
-    font-size: 12px;
+    padding: 2px 9px;
+    font-size: 12.5px;
   }
 }
 
