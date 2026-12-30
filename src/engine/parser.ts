@@ -13,6 +13,7 @@ import {
 
 export interface EvalEnv {
   variables: Map<string, CalcValue>;
+  emptyGroups?: Set<string>;
   prevValue: CalcValue | null;
   unitCtx: UnitContext;
   getSiblingValues: () => Array<{ label: string | null; value: CalcValue }>;
@@ -521,6 +522,10 @@ class ExpressionParser {
         throw new Error(`Undefined variable "${t.raw}"`);
       }
       return val;
+    }
+
+    if (t.type === 'unknown' && this.env.emptyGroups?.has(t.normalized)) {
+      throw new Error(`"${t.raw}" has no indented items`);
     }
 
     throw new Error(`Unexpected token "${t.raw}"`);

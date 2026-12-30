@@ -3,7 +3,7 @@ import { isCurrencyCode } from './units';
 
 const PARENT_MODIFIER_RE = /^(.*?)\s*\(([^()]+)\)\s*$/;
 const VALID_PARENT_MODIFIER_RE =
-  /^(?:[+\-*/]\s*[\d,.]+%?|sum|avg|average|min|max|median|count)$/i;
+  /^(?:[+\-*/]\s*-?[\d,.]+%?|sum|avg|average|min|max|median|count)$/i;
 
 const FX_OVERRIDE_RE = /^(?:1\s+)?([a-zA-Z]{2,5})\s*=\s*([\d,]+(?:\.\d+)?)\s*([a-zA-Z]{2,5})$/;
 

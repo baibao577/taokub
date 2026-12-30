@@ -290,4 +290,22 @@ describe('SheetPad Engine — Excel & Finance Functions', () => {
     // Total: sum -> Backup (175,000) + Investment (1,500,000) = 1,675,000
     expect(doc.lines[7].value?.amount).toBe(1675000);
   });
+
+  it('gives clear error when referencing an empty parent group and supports negative parent modifiers', () => {
+    const emptyRef = evaluateDocument([
+      'Debt:',
+      '[x] House: 1,000,000 thb',
+      'Total: sum - Debt',
+    ].join('\n'));
+    expect(emptyRef.lines[2].error).toBe('"Debt" has no indented items');
+
+    const negGroup = evaluateDocument([
+      'Investment: 1,500,000 thb',
+      'Debt (* -1):',
+      '  [x] House: 1,000,000 thb',
+      'Net Worth: sum',
+    ].join('\n'));
+    expect(negGroup.lines[1].formatted).toBe('-1,000,000 THB');
+    expect(negGroup.lines[3].formatted).toBe('500,000 THB');
+  });
 });

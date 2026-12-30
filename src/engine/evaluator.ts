@@ -135,6 +135,7 @@ export function evaluateDocument(
   const unitCtx = createUnitContext(options, fxOverridesList);
 
   const variables = new Map<string, CalcValue>();
+  const emptyGroups = new Set<string>();
   const results: LineEvalResult[] = new Array(nodes.length);
   const isBlockAggLine = new Set<number>();
 
@@ -193,6 +194,7 @@ export function evaluateDocument(
     }
 
     if (activeChildren.length === 0) {
+      if (parent.varName) emptyGroups.add(parent.varName);
       results[parentIdx] = {
         lineIndex: parent.lineIndex,
         raw: parent.raw,
@@ -445,6 +447,7 @@ export function evaluateDocument(
     // Parent group: defer finalization until its last descendant is evaluated
     if (node.kind === 'parent_group') {
       if (!hasChildren) {
+        if (node.varName) emptyGroups.add(node.varName);
         results[i] = {
           lineIndex: node.lineIndex,
           raw: node.raw,
@@ -541,6 +544,7 @@ export function evaluateDocument(
     try {
       const evalOut = evaluateTokens(tokens, {
         variables,
+        emptyGroups,
         prevValue,
         unitCtx,
         getSiblingValues,
