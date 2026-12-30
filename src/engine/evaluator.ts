@@ -322,6 +322,13 @@ export function evaluateDocument(
       skippedCount++;
     }
 
+    const finalizeEndingHere = () => {
+      const ending = parentsEndingAt.get(i);
+      if (ending) {
+        for (const pIdx of ending) finalizeParentGroup(pIdx);
+      }
+    };
+
     // Non-evaluated structural lines
     if (node.kind === 'blank' || node.kind === 'heading' || node.kind === 'comment') {
       results[i] = {
@@ -340,6 +347,7 @@ export function evaluateDocument(
         highlights: sortHighlights(baseHighlights),
         foldEndLine,
       };
+      finalizeEndingHere();
       continue;
     }
 
@@ -412,7 +420,25 @@ export function evaluateDocument(
           highlights: allHighlights,
           foldEndLine,
         };
+      } else {
+        results[i] = {
+          lineIndex: node.lineIndex,
+          raw: node.raw,
+          depth: node.depth,
+          kind: node.kind,
+          checkbox: node.checkbox,
+          hasChildren,
+          label: node.label,
+          varName: node.varName,
+          value: null,
+          formatted: '',
+          copyValue: '',
+          role: 'none',
+          highlights: sortHighlights(baseHighlights),
+          foldEndLine,
+        };
       }
+      finalizeEndingHere();
       continue;
     }
 
@@ -434,6 +460,7 @@ export function evaluateDocument(
           role: 'none',
           highlights: sortHighlights(baseHighlights),
         };
+        finalizeEndingHere();
       }
       continue;
     }
@@ -583,11 +610,37 @@ export function evaluateDocument(
     }
 
     // Finalize any parent groups whose last descendant is line `i`
-    const ending = parentsEndingAt.get(i);
-    if (ending) {
-      for (const pIdx of ending) {
-        finalizeParentGroup(pIdx);
+    finalizeEndingHere();
+  }
+
+  // Safety sweep: ensure no parent_group or slot in `results` is ever undefined
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    if (!results[i]) {
+      const node = nodes[i];
+      if (node.kind === 'parent_group' && node.childIndices.length > 0) {
+        finalizeParentGroup(i);
       }
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (!results[i]) {
+      const node = nodes[i];
+      results[i] = {
+        lineIndex: node.lineIndex,
+        raw: node.raw,
+        depth: node.depth,
+        kind: node.kind,
+        checkbox: node.checkbox,
+        hasChildren: node.childIndices.length > 0,
+        label: node.label,
+        varName: node.varName,
+        value: null,
+        formatted: '',
+        copyValue: '',
+        role: 'none',
+        highlights: sortHighlights(buildBaseHighlights(node)),
+        foldEndLine: foldEndMap.get(node.lineIndex),
+      };
     }
   }
 

@@ -105,25 +105,27 @@ export function Sidebar({
         ? 'FX Cached'
         : 'FX Offline';
 
-  const sidebarBody = (
+  const renderSidebarBody = (isMobileDrawer: boolean) => (
     <aside
-      className="glass-sidebar flex h-full w-[240px] shrink-0 flex-col border-r select-none"
+      className={`${
+        isMobileDrawer ? 'glass-drawer' : 'glass-sidebar'
+      } flex h-full w-[264px] shrink-0 flex-col border-r select-none md:w-[240px]`}
       style={{ borderColor: 'var(--border-subtle)' }}
     >
       {/* Mobile drawer header */}
       <div
-        className="flex h-12 items-center justify-between border-b px-3 md:hidden"
+        className="flex h-12 items-center justify-between border-b px-3.5 md:hidden"
         style={{ borderColor: 'var(--border-subtle)' }}
       >
         <div className="flex items-center gap-2">
           <span
-            className="flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold"
+            className="flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold"
             style={{
               backgroundColor: 'var(--accent-soft)',
               color: 'var(--accent-text)',
             }}
           >
-            ∑
+            =
           </span>
           <span
             className="text-sm font-semibold"
@@ -136,7 +138,7 @@ export function Sidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close sidebar"
-          className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--bg-hover)]"
+          className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-[var(--bg-hover)]"
           style={{ color: 'var(--text-secondary)' }}
         >
           <X size={16} />
@@ -401,17 +403,21 @@ export function Sidebar({
   return (
     <>
       {/* Desktop collapsible sidebar */}
-      {open && <div className="hidden h-full md:block">{sidebarBody}</div>}
+      {open && (
+        <div className="hidden h-full md:block">{renderSidebarBody(false)}</div>
+      )}
 
       {/* Mobile slide-over drawer */}
       {open && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
+        <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[4px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-10 h-full shadow-2xl">{sidebarBody}</div>
+          <div className="relative z-10 h-full shadow-2xl">
+            {renderSidebarBody(true)}
+          </div>
         </div>
       )}
     </>

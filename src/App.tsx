@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Component, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { Toast } from '@base-ui/react/toast';
 import { X } from '@phosphor-icons/react';
 import { evaluateDocument } from './engine';
@@ -30,6 +30,47 @@ import { Sidebar, type SheetPreviewMeta } from './ui/Sidebar';
 import { StatusBar } from './ui/StatusBar';
 import { SyntaxDialog } from './ui/SyntaxDialog';
 import { Topbar } from './ui/Topbar';
+
+class EditorErrorBoundary extends Component<
+  { children: ReactNode; resetKey: string },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.error) {
+      this.setState({ error: null });
+    }
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="mx-auto my-10 max-w-md rounded-2xl border p-6 text-center glass-sheet">
+          <p className="text-sm font-semibold" style={{ color: 'var(--danger)' }}>
+            Editor recovered from an unexpected error
+          </p>
+          <p className="mt-1 font-mono-calc text-xs" style={{ color: 'var(--text-secondary)' }}>
+            {this.state.error.message}
+          </p>
+          <button
+            type="button"
+            onClick={() => this.setState({ error: null })}
+            className="mt-4 rounded-full px-4 py-1.5 text-xs font-semibold"
+            style={{ backgroundColor: 'var(--accent)', color: '#ffffff' }}
+          >
+            Reload Editor
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function ToastList() {
   const { toasts } = Toast.useToastManager();
@@ -354,14 +395,16 @@ function AppShell() {
         />
 
         <main className="min-w-0 flex-1 overflow-y-auto">
-          <SheetEditor
-            content={activeSheet.content}
-            onChange={handleContentChange}
-            evalResult={activeEval}
-            layoutMode={layoutMode}
-            theme={theme}
-            onCopyValue={handleCopyValue}
-          />
+          <EditorErrorBoundary resetKey={activeSheet.id}>
+            <SheetEditor
+              content={activeSheet.content}
+              onChange={handleContentChange}
+              evalResult={activeEval}
+              layoutMode={layoutMode}
+              theme={theme}
+              onCopyValue={handleCopyValue}
+            />
+          </EditorErrorBoundary>
         </main>
       </div>
 

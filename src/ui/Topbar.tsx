@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Toggle } from '@base-ui/react/toggle';
 import {
+  ArrowRight,
+  Columns,
   Copy,
   DownloadSimple,
   Moon,
@@ -156,7 +158,28 @@ export function Topbar({
       </div>
 
       {/* Right: Layout ToggleGroup, Copy Markdown, Export .txt, Theme toggle, ? Syntax */}
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <button
+          type="button"
+          onClick={() =>
+            onLayoutModeChange(layoutMode === 'aligned' ? 'inline' : 'aligned')
+          }
+          title={
+            layoutMode === 'aligned'
+              ? 'Switch to Inline → mode'
+              : 'Switch to Aligned Column mode'
+          }
+          aria-label="Toggle aligned or inline results"
+          className="flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-[var(--bg-hover)] sm:hidden"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          {layoutMode === 'aligned' ? (
+            <Columns size={15} />
+          ) : (
+            <ArrowRight size={15} />
+          )}
+        </button>
+
         <ToggleGroup
           value={[layoutMode]}
           onValueChange={(next) => {

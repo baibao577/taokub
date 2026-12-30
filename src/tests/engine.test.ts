@@ -240,4 +240,31 @@ describe('SheetPad Engine — Excel & Finance Functions', () => {
     const growth = evalLine('cagr(100,000 THB, 121,000 THB, 2)');
     expect(growth.formatted).toBe('10%');
   });
+
+  it('never leaves undefined line results for trailing comments in parent groups or half-typed edits', () => {
+    const cases = [
+      // Trailing comment inside parent group (previously skipped finalizeParentGroup)
+      'Hotels:\n  Tokyo: 32,000 JPY\n  // maybe add Kyoto later',
+      // Trailing fx override inside parent group
+      'Group:\n  Item: 100 THB\n  jpy = 0.23 thb',
+      // Nested empty parent group inside another parent group
+      'Outer:\n  Inner:\n',
+      // Half-typed live editing states
+      'Flights:\n  [x] \n  [ ] ',
+      'jpy = \nHotels:\n  Tokyo: 32,000 +\nTotal: sum',
+      '# Title\n\n  indented orphan: 50',
+    ];
+
+    for (const input of cases) {
+      const res = evaluateDocument(input);
+      expect(res.lines.length).toBe(input.split('\n').length);
+      res.lines.forEach((line, idx) => {
+        expect(line, `line ${idx} in "${input}" must be defined`).toBeDefined();
+        expect(line.lineIndex).toBe(idx);
+      });
+    }
+
+    const withComment = evaluateDocument(cases[0]);
+    expect(withComment.lines[0].formatted).toBe('32,000 JPY');
+  });
 });

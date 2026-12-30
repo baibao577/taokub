@@ -182,15 +182,19 @@ function buildDecorations(
   let seenTotalDivider = false;
 
   for (const lineRes of evalResult.lines) {
+    if (!lineRes) continue;
     const docLineNo = lineRes.lineIndex + 1;
     if (docLineNo > state.doc.lines) break;
     const docLine = state.doc.line(docLineNo);
 
-    // Line-level classes (heading, parent, total divider, skipped, indent guides)
+    // Line-level classes (heading, comment, parent, total divider, skipped, indent guides)
     const lineClasses: string[] = [];
     if (lineRes.kind === 'heading') {
       lineClasses.push('cm-taokub-heading');
       seenTotalDivider = false;
+    }
+    if (lineRes.kind === 'comment') {
+      lineClasses.push('cm-taokub-comment');
     }
     if (lineRes.kind === 'parent_group' && lineRes.hasChildren) {
       lineClasses.push('cm-taokub-parent');
@@ -297,6 +301,7 @@ export function SheetEditor({
     const next: PositionedRow[] = [];
 
     for (const lineRes of evalRef.current.lines) {
+      if (!lineRes) continue;
       if (!lineRes.formatted && !lineRes.error && lineRes.role !== 'skipped') continue;
       const docLineNo = lineRes.lineIndex + 1;
       if (docLineNo > view.state.doc.lines) break;
@@ -449,9 +454,9 @@ export function SheetEditor({
   }, [evalResult, layoutMode, measureRows]);
 
   return (
-    <div className="mx-auto w-full max-w-[840px] px-3 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-[840px] px-2 py-3 sm:px-6 sm:py-8">
       <div
-        className="glass-sheet relative overflow-visible rounded-2xl"
+        className="glass-sheet relative overflow-visible rounded-xl sm:rounded-2xl"
         style={{
           minHeight: '540px',
         }}
@@ -477,19 +482,23 @@ export function SheetEditor({
                 );
                 const isHovered = hoveredLine === row.lineIndex;
 
+                const isWrapped = row.height > 44;
+
                 return (
                   <div
                     key={row.lineIndex}
-                    className="absolute right-0 left-0 flex items-center justify-end pr-6"
+                    className={`absolute right-0 left-0 flex justify-end pr-3 sm:pr-6 ${
+                      isWrapped ? 'items-start pt-[3px]' : 'items-center'
+                    }`}
                     style={{
                       top: `${row.top}px`,
                       height: `${row.height}px`,
                     }}
                   >
-                    {/* Subtle dotted leader connecting text end to right result */}
-                    {row.leaderLeft > 0 && (
+                    {/* Subtle dotted leader connecting text end to right result (desktop/tablet) */}
+                    {row.leaderLeft > 0 && !isWrapped && (
                       <div
-                        className="pointer-events-none absolute transition-opacity duration-150"
+                        className="pointer-events-none absolute hidden transition-opacity duration-150 sm:block"
                         style={{
                           left: `${row.leaderLeft}px`,
                           right: '176px',
@@ -519,7 +528,7 @@ export function SheetEditor({
                             onCopyValue(line.copyValue, line.label ?? undefined);
                           }
                         }}
-                        className={`font-mono-calc tabular-nums text-[13.5px] transition-opacity ${
+                        className={`font-mono-calc tabular-nums text-[12px] sm:text-[13.5px] transition-opacity ${
                           isClickable ? 'cursor-pointer hover:opacity-85' : 'cursor-default'
                         } ${
                           line.error
