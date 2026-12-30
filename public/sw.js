@@ -1,5 +1,5 @@
 // taokub offline-first PWA Service Worker
-const CACHE_NAME = 'taokub-cache-v4';
+const CACHE_NAME = 'taokub-cache-v5';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', (event) => {

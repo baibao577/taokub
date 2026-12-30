@@ -503,14 +503,18 @@ export function evaluateDocument(
     // Helper to gather contiguous enabled sibling values at the same depth above line `i`
     const getSiblingValues = (): Array<{ label: string | null; value: CalcValue }> => {
       const collected: Array<{ label: string | null; value: CalcValue; kind: LineNode['kind'] }> = [];
+      let crossedBlank = false;
       for (let j = i - 1; j >= 0; j--) {
         const cand = nodes[j];
         if (cand.kind === 'heading') break;
         if (cand.kind === 'blank') {
-          // Stop at blank line for flat expression lists once we have collected items,
-          // but allow blank lines between indented parent_group sections (e.g. Flights / Hotels / Food).
-          if (collected.length > 0 && !collected.every((c) => c.kind === 'parent_group')) {
-            break;
+          if (collected.length > 0) {
+            // Stop at blank line for flat expression lists;
+            // allow crossing blank lines ONLY between parent_group sections (e.g. Flights / Hotels / Food).
+            if (!collected.every((c) => c.kind === 'parent_group')) {
+              break;
+            }
+            crossedBlank = true;
           }
           continue;
         }
@@ -525,8 +529,8 @@ export function evaluateDocument(
         if (!candRes || candRes.role === 'skipped' || candRes.role === 'meta' || candRes.value === null) {
           continue;
         }
-        // If we already collected parent_group sections across a blank line, don't pull in unrelated flat lines above them
-        if (collected.length > 0 && collected.every((c) => c.kind === 'parent_group') && cand.kind !== 'parent_group') {
+        // Across a blank line, do not pull a separate flat line (like `Income:`) into a parent_group sum
+        if (crossedBlank && cand.kind !== 'parent_group') {
           break;
         }
         collected.push({ label: candRes.label, value: candRes.value, kind: cand.kind });

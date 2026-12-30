@@ -8,7 +8,7 @@ import {
   indentWithTab,
 } from '@codemirror/commands';
 import { CheckSquare, TextIndent, TextOutdent } from '@phosphor-icons/react';
-import { foldGutter, foldService, indentUnit } from '@codemirror/language';
+import { foldGutter, foldedRanges, foldService, indentUnit } from '@codemirror/language';
 import {
   Compartment,
   EditorState,
@@ -199,7 +199,7 @@ function buildDecorations(
     if (lineRes.kind === 'comment') {
       lineClasses.push('cm-taokub-comment');
     }
-    if (lineRes.kind === 'parent_group' && lineRes.hasChildren) {
+    if (lineRes.kind === 'parent_group') {
       lineClasses.push('cm-taokub-parent');
     }
     if (lineRes.role === 'total' && !seenTotalDivider) {
@@ -208,7 +208,8 @@ function buildDecorations(
     }
     if (lineRes.checkbox === 'unchecked') lineClasses.push('cm-taokub-skipped');
     if (lineRes.depth === 1) lineClasses.push('cm-taokub-depth-1');
-    if (lineRes.depth >= 2) lineClasses.push('cm-taokub-depth-2');
+    if (lineRes.depth === 2) lineClasses.push('cm-taokub-depth-2');
+    if (lineRes.depth >= 3) lineClasses.push('cm-taokub-depth-3');
 
     if (lineClasses.length > 0) {
       entries.push({
@@ -301,6 +302,8 @@ export function SheetEditor({
 
     const hostRect = host.getBoundingClientRect();
     const docOffsetTop = view.documentTop - hostRect.top;
+    const folded = foldedRanges(view.state);
+    const seenBlockTops = new Set<number>();
     const next: PositionedRow[] = [];
 
     for (const lineRes of evalRef.current.lines) {
@@ -310,13 +313,31 @@ export function SheetEditor({
       if (docLineNo > view.state.doc.lines) break;
       const docLine = view.state.doc.line(docLineNo);
 
-      // Skip lines hidden inside folded ranges
+      // Skip any line whose start falls inside a folded range
+      let hiddenByFold = false;
+      folded.between(docLine.from, docLine.from, (from, to) => {
+        if (docLine.from > from && docLine.from <= to) {
+          hiddenByFold = true;
+        }
+      });
+      if (hiddenByFold) continue;
+
       const block = view.lineBlockAt(docLine.from);
       if (block.height <= 0) continue;
 
+      // Guarantee two pills can never overlap on the same visual line block
+      const blockTopKey = Math.round(block.top);
+      if (seenBlockTops.has(blockTopKey)) continue;
+      seenBlockTops.add(blockTopKey);
+
       let leaderLeft = 0;
       try {
-        const endCoords = view.coordsAtPos(docLine.to);
+        // If this line itself has a fold widget at its end, measure end of visible block
+        let measurePos = docLine.to;
+        folded.between(docLine.from, docLine.to, (_from, to) => {
+          if (to > measurePos) measurePos = to;
+        });
+        const endCoords = view.coordsAtPos(measurePos);
         if (endCoords) {
           leaderLeft = Math.max(0, endCoords.right - hostRect.left + 14);
         }
@@ -409,7 +430,13 @@ export function SheetEditor({
           if (update.docChanged) {
             onChangeRef.current(update.state.doc.toString());
           }
-          if (update.docChanged || update.geometryChanged || update.viewportChanged) {
+          const hasEffects = update.transactions.some((tr) => tr.effects.length > 0);
+          if (
+            update.docChanged ||
+            update.geometryChanged ||
+            update.viewportChanged ||
+            hasEffects
+          ) {
             requestAnimationFrame(() => measureRows());
           }
         }),
@@ -460,14 +487,12 @@ export function SheetEditor({
     const view = viewRef.current;
     if (!view) return;
     indentMore(view);
-    view.focus();
   }, []);
 
   const runOutdent = useCallback(() => {
     const view = viewRef.current;
     if (!view) return;
     indentLess(view);
-    view.focus();
   }, []);
 
   const toggleLineCheckbox = useCallback(() => {
@@ -490,7 +515,6 @@ export function SheetEditor({
         changes: { from: insertPos, to: insertPos, insert: '[x] ' },
       });
     }
-    view.focus();
   }, []);
 
   const insertSnippet = useCallback((snippet: string) => {
@@ -501,7 +525,6 @@ export function SheetEditor({
       changes: { from, to, insert: snippet },
       selection: { anchor: from + snippet.length },
     });
-    view.focus();
   }, []);
 
   const [keyboardOffset, setKeyboardOffset] = useState(0);
@@ -670,9 +693,9 @@ export function SheetEditor({
         </div>
       </div>
 
-      {/* Mobile-only quick-edit bar (Tab indent/outdent + checkbox + common snippets) */}
+      {/* Mobile-only quick-edit bar (swipeable horizontally without triggering taps or keyboard) */}
       <div
-        className="glass-drawer fixed right-0 left-0 z-30 flex items-center gap-1.5 overflow-x-auto border-t px-2.5 pt-2 sm:hidden"
+        className="glass-drawer fixed right-0 left-0 z-30 flex touch-pan-x items-center gap-1.5 overflow-x-auto border-t px-2.5 pt-2 sm:hidden"
         style={{
           bottom: `${keyboardOffset}px`,
           paddingBottom:
@@ -680,15 +703,16 @@ export function SheetEditor({
               ? '8px'
               : 'max(8px, env(safe-area-inset-bottom))',
           borderColor: 'var(--border-subtle)',
+          WebkitOverflowScrolling: 'touch',
         }}
       >
         <button
           type="button"
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onClick={(e) => {
+            e.stopPropagation();
             runIndent();
           }}
-          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+          className="flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium active:scale-95"
           style={{
             backgroundColor: 'var(--glass-pill)',
             color: 'var(--text-primary)',
@@ -700,11 +724,11 @@ export function SheetEditor({
 
         <button
           type="button"
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onClick={(e) => {
+            e.stopPropagation();
             runOutdent();
           }}
-          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+          className="flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium active:scale-95"
           style={{
             backgroundColor: 'var(--glass-pill)',
             color: 'var(--text-primary)',
@@ -716,11 +740,11 @@ export function SheetEditor({
 
         <button
           type="button"
-          onPointerDown={(e) => {
-            e.preventDefault();
+          onClick={(e) => {
+            e.stopPropagation();
             toggleLineCheckbox();
           }}
-          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+          className="flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium active:scale-95"
           style={{
             backgroundColor: 'var(--accent-soft)',
             color: 'var(--accent-text)',
@@ -739,11 +763,11 @@ export function SheetEditor({
           <button
             key={chip}
             type="button"
-            onPointerDown={(e) => {
-              e.preventDefault();
+            onClick={(e) => {
+              e.stopPropagation();
               insertSnippet(chip);
             }}
-            className="font-mono-calc shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-medium"
+            className="font-mono-calc shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-medium active:scale-95"
             style={{
               backgroundColor: 'var(--glass-pill)',
               color: 'var(--text-secondary)',

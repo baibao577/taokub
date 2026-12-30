@@ -267,4 +267,27 @@ describe('SheetPad Engine — Excel & Finance Functions', () => {
     const withComment = evaluateDocument(cases[0]);
     expect(withComment.lines[0].formatted).toBe('32,000 JPY');
   });
+
+  it('groups sibling nested sub-groups (e.g. Finno and Dime under Investment) cleanly', () => {
+    const doc = evaluateDocument([
+      'Backup: 175,000',
+      'Investment:',
+      '  Finno:',
+      '    DIY: 644,000',
+      '    RMF: 556,000',
+      '  Dime:',
+      '    US ETF: 300,000',
+      'Total: sum',
+    ].join('\n'));
+
+    expect(doc.lines[1].formatted).toBe('1,500,000'); // Investment = Finno + Dime
+    expect(doc.lines[2].formatted).toBe('1,200,000'); // Finno = DIY + RMF
+    expect(doc.lines[5].formatted).toBe('300,000');   // Dime = US ETF
+    expect(doc.lines[2].depth).toBe(1);
+    expect(doc.lines[5].depth).toBe(1);
+    expect(doc.lines[3].depth).toBe(2);
+    expect(doc.lines[6].depth).toBe(2);
+    // Total: sum -> Backup (175,000) + Investment (1,500,000) = 1,675,000
+    expect(doc.lines[7].value?.amount).toBe(1675000);
+  });
 });
