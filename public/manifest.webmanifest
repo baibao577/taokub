@@ -1,0 +1,10 @@
+{
+  "name": "taokub",
+  "short_name": "taokub",
+  "description": "Spreadsheet-free plain-text notepad calculator for budgets, trips, and manday estimates",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f4f1",
+  "theme_color": "#0f766e",
+  "icons": []
+}
