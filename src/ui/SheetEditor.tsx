@@ -3,8 +3,11 @@ import {
   defaultKeymap,
   history,
   historyKeymap,
+  indentLess,
+  indentMore,
   indentWithTab,
 } from '@codemirror/commands';
+import { CheckSquare, TextIndent, TextOutdent } from '@phosphor-icons/react';
 import { foldGutter, foldService, indentUnit } from '@codemirror/language';
 import {
   Compartment,
@@ -453,8 +456,56 @@ export function SheetEditor({
     requestAnimationFrame(() => measureRows());
   }, [evalResult, layoutMode, measureRows]);
 
+  const runIndent = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    indentMore(view);
+    view.focus();
+  }, []);
+
+  const runOutdent = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    indentLess(view);
+    view.focus();
+  }, []);
+
+  const toggleLineCheckbox = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const head = view.state.selection.main.head;
+    const line = view.state.doc.lineAt(head);
+    const match = line.text.match(/^(\s*)(\[[ xX]\]\s?)/);
+    if (match) {
+      const start = line.from + match[1].length;
+      const end = start + match[2].length;
+      const isChecked = /\[[xX]\]/.test(match[2]);
+      view.dispatch({
+        changes: { from: start, to: end, insert: isChecked ? '[ ] ' : '[x] ' },
+      });
+    } else {
+      const indentMatch = line.text.match(/^(\s*)/);
+      const insertPos = line.from + (indentMatch ? indentMatch[1].length : 0);
+      view.dispatch({
+        changes: { from: insertPos, to: insertPos, insert: '[x] ' },
+      });
+    }
+    view.focus();
+  }, []);
+
+  const insertSnippet = useCallback((snippet: string) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const { from, to } = view.state.selection.main;
+    view.dispatch({
+      changes: { from, to, insert: snippet },
+      selection: { anchor: from + snippet.length },
+    });
+    view.focus();
+  }, []);
+
   return (
-    <div className="mx-auto w-full max-w-[840px] px-2 py-3 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-[840px] px-2 pt-3 pb-16 sm:px-6 sm:py-8">
       <div
         className="glass-sheet relative overflow-visible rounded-xl sm:rounded-2xl"
         style={{
@@ -595,6 +646,83 @@ export function SheetEditor({
             </div>
           )}
         </div>
+      </div>
+
+      {/* Mobile-only quick-edit bar (Tab indent/outdent + checkbox + common snippets) */}
+      <div
+        className="glass-drawer fixed right-0 bottom-[30px] left-0 z-30 flex items-center gap-1.5 overflow-x-auto border-t px-2.5 py-1.5 sm:hidden"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
+        <button
+          type="button"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            runIndent();
+          }}
+          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+          style={{
+            backgroundColor: 'var(--glass-pill)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <TextIndent size={15} />
+          <span>Indent</span>
+        </button>
+
+        <button
+          type="button"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            runOutdent();
+          }}
+          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+          style={{
+            backgroundColor: 'var(--glass-pill)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <TextOutdent size={15} />
+          <span>Outdent</span>
+        </button>
+
+        <button
+          type="button"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            toggleLineCheckbox();
+          }}
+          className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium"
+          style={{
+            backgroundColor: 'var(--accent-soft)',
+            color: 'var(--accent-text)',
+          }}
+        >
+          <CheckSquare size={15} weight="duotone" />
+          <span>[x]</span>
+        </button>
+
+        <span
+          className="mx-0.5 h-4 w-px shrink-0"
+          style={{ backgroundColor: 'var(--border-subtle)' }}
+        />
+
+        {['sum', 'in THB', '+ 7%', 'ex 7%'].map((chip) => (
+          <button
+            key={chip}
+            type="button"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              insertSnippet(chip);
+            }}
+            className="font-mono-calc shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-medium"
+            style={{
+              backgroundColor: 'var(--glass-pill)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {chip}
+          </button>
+        ))}
       </div>
     </div>
   );
